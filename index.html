@@ -1,0 +1,672 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>مغامرة بطل البورصة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Lalezar&display=swap">
+<style>
+/* Layout: one-column adventure map -> short levels -> boss -> certificate. Single light look by choice. */
+:root{
+  --bg:#F6F4FD; --card:#FFFFFF; --ink:#2F2F2F; --muted:#5E5A72;
+  --violet:#7B68C8; --violet-d:#5B4AA8; --violet-l:#E8E3F8;
+  --sky:#8ED1E8; --sky-d:#5FB0CB; --sky-l:#E1F3FA;
+  --gold:#F2B93B; --ok:#1E9E5A; --ok-l:#DDF3E6; --bad:#D9483B; --bad-l:#FBE3E0;
+  --f-head:'Lalezar','Cairo',Tahoma,sans-serif; --f-body:'Cairo',Tahoma,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:20px;line-height:1.65;direction:rtl;
+  padding-block:0 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+#app{max-width:760px;margin:0 auto}
+button{font-family:inherit}
+.ico{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico.fill{fill:currentColor;stroke:none}
+.art{width:100%;height:100%;display:block}
+
+/* top bar */
+.bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;margin-top:8px;display:flex;align-items:center;gap:10px;
+  background:var(--violet-d);color:#fff;border-radius:20px;padding:8px 12px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.bar .ttl{font-family:var(--f-head);font-size:1.25rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:14px;min-height:46px;padding:0 12px;font-weight:800;font-size:1rem;cursor:pointer}
+.chip .ico{width:1.35em;height:1.35em}
+.chip .gold{color:var(--gold)}
+.chip:focus-visible,.btn:focus-visible,.opt:focus-visible,.tile:focus-visible,.node:focus-visible,.pw-chip:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#snd.off .waves{display:none}
+
+#stage{padding-top:18px;display:grid;gap:18px}
+h1,h2,h3{font-family:var(--f-head);font-weight:400;line-height:1.35;margin:0;color:var(--violet-d)}
+h1{font-size:2.3rem} h2{font-size:1.6rem} h3{font-size:1.35rem}
+p{margin:0}
+.card{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 5px 0 var(--violet-l);border:2px solid var(--violet-l)}
+.tag{display:inline-block;background:var(--sky-l);color:#1d4e63;font-weight:800;border-radius:12px;padding:2px 12px;font-size:.95rem}
+
+.btn{font-weight:800;font-size:1.1rem;min-height:58px;padding:.4rem 1.5rem;border-radius:18px;border:0;background:var(--violet);color:#fff;box-shadow:0 5px 0 var(--violet-d);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--violet-d)}
+.btn.alt{background:var(--sky);color:#12394a;box-shadow:0 5px 0 var(--sky-d)}
+.btn.ghost{background:#fff;color:var(--violet-d);box-shadow:0 5px 0 var(--violet-l);border:2px solid var(--violet-l)}
+.btn.big{font-size:1.35rem;min-height:68px;width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.nav{display:flex;gap:12px;flex-wrap:wrap}
+.nav .btn{flex:1 1 200px}
+
+/* home */
+.hero{display:grid;gap:16px;text-align:center;justify-items:center}
+.hero .mascot{width:min(190px,50vw);aspect-ratio:100/110}
+.hero p{font-size:1.15rem;max-width:34ch}
+.name-in{width:100%;font:inherit;font-size:1.25rem;font-weight:700;text-align:center;padding:14px;border-radius:16px;border:3px solid var(--violet-l);background:#fff;color:var(--ink)}
+.name-in:focus{outline:3px solid var(--sky);border-color:var(--violet)}
+.villain-row{display:flex;align-items:center;gap:14px;background:var(--violet-l);border-radius:20px;padding:12px 16px;text-align:right}
+.villain-row .vl{width:72px;flex:none;aspect-ratio:100/110}
+
+/* map */
+.keys{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.key{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--violet-l);color:#a89ed6;border:3px dashed #c5bdea}
+.key.on{background:var(--gold);color:#6a4a00;border:3px solid #d99a10}
+.key .ico{width:30px;height:30px}
+.path{display:grid;gap:14px;position:relative}
+.node{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;text-align:right;background:#fff;border:3px solid var(--violet-l);border-radius:22px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 5px 0 var(--violet-l);width:100%}
+.node .ni{width:62px;height:62px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center}
+.node .ni .ico{width:34px;height:34px}
+.node b{display:block;font-family:var(--f-head);font-weight:400;font-size:1.3rem;color:var(--violet-d);line-height:1.3}
+.node small{font-size:.95rem;color:var(--muted);font-weight:700}
+.node .st{display:flex;gap:2px;color:#d6d0ec}
+.node .st .on{color:var(--gold)}
+.node.next{border-color:var(--violet);box-shadow:0 5px 0 var(--violet)}
+.node.lock{opacity:.6;cursor:not-allowed}
+.node.lock .ni{background:#b5aedb}
+.node.boss .ni{background:#3A2E66}
+.node.done .ni{background:var(--ok)}
+
+/* level */
+.lvl-head{display:flex;align-items:center;gap:14px}
+.lvl-head .ni{width:64px;height:64px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center;flex:none}
+.lvl-head .ni .ico{width:36px;height:36px}
+.dots{display:flex;gap:6px;margin-top:4px}
+.dots i{width:30px;height:10px;border-radius:6px;background:var(--violet-l)}
+.dots i.on{background:var(--violet)} .dots i.cur{background:var(--sky-d)}
+.guide{display:flex;gap:12px;align-items:flex-start}
+.guide .gm{width:64px;flex:none;aspect-ratio:100/110}
+.bubble{background:var(--sky-l);border-radius:8px 20px 20px 20px;padding:10px 16px;font-weight:700;color:#173f52}
+.q{margin:8px 0 14px}
+.opts{display:grid;gap:12px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{display:flex;gap:12px;align-items:center;text-align:right;font-size:1.1rem;font-weight:700;min-height:62px;padding:.6rem 1rem;border-radius:18px;background:#fff;border:3px solid var(--violet-l);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--violet-l)}
+.opt .mk{width:30px;height:30px;border-radius:50%;border:3px solid #c5bdea;flex:none;display:grid;place-items:center;font-size:1rem;color:#fff;line-height:1}
+.opt.ok{border-color:var(--ok);background:var(--ok-l);box-shadow:0 4px 0 #bfe6cf}
+.opt.ok .mk{background:var(--ok);border-color:var(--ok)}.opt.ok .mk::before{content:"✓"}
+.opt.bad{border-color:var(--bad);background:var(--bad-l);box-shadow:0 4px 0 #f3c3be}
+.opt.bad .mk{background:var(--bad);border-color:var(--bad)}.opt.bad .mk::before{content:"✕"}
+.opt.sel{border-color:var(--violet);background:var(--violet-l)}
+.opt.sel .mk{background:var(--violet);border-color:var(--violet)}.opt.sel .mk::before{content:"✓"}
+.opt[disabled]{cursor:default}
+.fb{border-radius:18px;padding:12px 16px;font-weight:700;font-size:1.05rem;border:3px solid}
+.fb.good{background:var(--ok-l);border-color:var(--ok);color:#0f5c33}
+.fb.warn{background:var(--bad-l);border-color:var(--bad);color:#8a1f15}
+.fb[hidden]{display:none}
+.chat{display:grid;gap:8px;margin-bottom:6px}
+.msg{display:flex;gap:10px;align-items:flex-end}
+.msg .av{width:46px;flex:none;aspect-ratio:100/110}
+.msg .tx{background:#EDEAF8;border-radius:18px 18px 18px 4px;padding:8px 14px;font-weight:700}
+.msg.me{justify-content:flex-start}
+
+/* password lab */
+.lab{display:grid;gap:14px}
+.pw-show{direction:ltr;display:flex;flex-wrap:wrap;gap:6px;min-height:68px;padding:10px;border-radius:16px;background:#1f1a3a;align-content:center;align-items:center}
+.pw-show .empty{color:#9a93c5;font-family:var(--f-body);direction:rtl;font-weight:700;font-size:1rem}
+.pw-tile{font:700 1.4rem/1 ui-monospace,Consolas,monospace;color:#fff;background:#4a3d8f;border:0;border-radius:10px;padding:10px 12px;cursor:pointer}
+.pw-tile.weakt{background:var(--bad)}
+.meter{height:22px;border-radius:12px;background:var(--violet-l);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--bad);border-radius:12px;transition:width .3s,background .3s}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.pw-chip{font-weight:800;font-size:1.05rem;border-radius:14px;min-height:52px;padding:0 16px;border:3px solid var(--sky-d);background:var(--sky-l);color:#12394a;cursor:pointer}
+.pw-chip.weak{border-color:#e7a29b;background:var(--bad-l);color:#8a1f15}
+.pw-label{display:flex;justify-content:space-between;font-weight:800}
+
+/* sort cards */
+.bigcard{background:linear-gradient(160deg,var(--sky-l),#fff);border:3px solid var(--sky);border-radius:24px;padding:26px 18px;text-align:center;font-family:var(--f-head);font-size:1.9rem;color:var(--violet-d);line-height:1.4}
+.btn.yes{background:var(--ok);box-shadow:0 5px 0 #14733f}
+.btn.no{background:var(--bad);box-shadow:0 5px 0 #9a2e24}
+
+/* pop-up game */
+.screen{position:relative;min-height:300px;border-radius:20px;background:linear-gradient(#2a2350,#3b3070);border:6px solid #1f1a3a;display:grid;place-items:center;padding:14px;overflow:hidden}
+.pop{width:min(420px,100%);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.3)}
+.pop-t{background:var(--bad);color:#fff;font-weight:800;padding:8px 14px;font-size:1rem}
+.pop-b{padding:14px;display:grid;gap:12px;text-align:center;font-weight:800;font-size:1.15rem}
+.pop-btns{display:grid;gap:10px}
+.pop-btns button{min-height:54px;border-radius:14px;font-weight:800;font-size:1.05rem;border:0;cursor:pointer}
+.pop-bait{background:linear-gradient(#ffb21f,#ff7a00);color:#fff}
+.pop-ign{background:#e9e6f6;color:#3a2e66}
+.vmeter{display:flex;gap:10px;align-items:center;font-weight:800}
+.vmeter .meter{flex:1}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+/* castle */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:grid;justify-items:center;gap:6px;text-align:center;font-weight:800;font-size:1.05rem;padding:16px 10px;border-radius:20px;background:#fff;border:3px solid var(--violet-l);box-shadow:0 4px 0 var(--violet-l);cursor:pointer;color:var(--ink);min-height:130px;align-content:center}
+.tile .ico{width:42px;height:42px;color:var(--violet)}
+.tile.sel{border-color:var(--violet);background:var(--violet-l)}
+.tile.good{border-color:var(--ok);background:var(--ok-l)} .tile.bad{border-color:var(--bad);background:var(--bad-l)}
+
+/* boss */
+.arena{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.arena .vl{width:110px;aspect-ratio:100/110}
+.hp{display:flex;gap:5px;direction:ltr}
+.hp i{flex:1;height:16px;border-radius:6px;background:var(--bad)}
+.hp i.out{background:#e7e2f4}
+.hearts{display:flex;gap:4px;color:var(--bad)}
+.hearts .ico{width:30px;height:30px}.hearts .lost{color:#d6d0ec}
+.hit{animation:hit .5s}
+@keyframes hit{25%{transform:translateX(10px) rotate(4deg)}50%{transform:translateX(-10px) rotate(-4deg)}75%{transform:translateX(6px)}}
+
+/* result */
+.result{text-align:center;display:grid;gap:14px;justify-items:center}
+.stars{display:flex;gap:8px;color:#d6d0ec}
+.stars .ico{width:56px;height:56px}
+.stars .on{color:var(--gold)}
+.pop-in{animation:popin .5s both}
+@keyframes popin{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.cert{border:6px double var(--violet);border-radius:26px;background:#fff;padding:22px 16px;text-align:center;display:grid;gap:12px;justify-items:center}
+.cert .big-name{font-family:var(--f-head);font-size:2.4rem;color:var(--violet-d);line-height:1.2;word-break:break-word}
+.steps5{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:right;width:100%}
+.steps5 li{display:flex;gap:10px;align-items:center;background:var(--sky-l);border-radius:14px;padding:8px 12px;font-weight:700;font-size:1.05rem}
+.steps5 .ico{color:var(--violet-d)}
+@media (max-width:480px){.opts.two{grid-template-columns:1fr} h1{font-size:2rem} .arena .vl{width:84px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* arcade */
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:8px;gap:10px}
+.field{position:relative;height:min(44vh,360px);min-height:270px;border-radius:22px;overflow:hidden;background:linear-gradient(#cfeaf5,#f1ecfc);border:4px solid var(--violet-l);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+.lane-line{position:absolute;top:0;bottom:0;width:2px;background:rgba(123,104,200,.2)}
+.fi{position:absolute;top:0;width:calc(33.333% - 12px);margin:0 6px;padding:8px 6px;text-align:center;font-weight:800;font-size:.95rem;line-height:1.3;border-radius:14px;background:#fff;border:3px solid var(--violet);color:var(--ink);box-shadow:0 4px 0 var(--violet-l);will-change:transform}
+.basket{position:absolute;bottom:6px;width:calc(33.333% - 12px);margin:0 6px;height:58px;border-radius:16px;background:var(--violet);color:#fff;display:grid;place-items:center;transition:left .14s ease-out;box-shadow:0 5px 0 var(--violet-d)}
+.basket .ico{width:34px;height:34px}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;direction:ltr}
+.rowline{position:absolute;left:0;right:0;height:2px;background:rgba(123,104,200,.18)}
+.hl{position:absolute;left:0;max-width:78%;white-space:normal;font:inherit;font-weight:800;font-size:1rem;line-height:1.3;padding:10px 14px;border-radius:14px;background:#fff;border:3px solid var(--violet);color:var(--ink);box-shadow:0 4px 0 var(--violet-l);cursor:pointer;text-align:center;will-change:transform;width:200px}
+.pf-good{animation:pf .5s forwards}
+@keyframes pf{to{transform:translateY(-30px) scale(1.2);opacity:0}}
+.field.flash-bad{animation:shake .35s}
+/* chocolate market */
+.choc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;direction:ltr}
+.piece{position:relative;aspect-ratio:1/1.1;border-radius:10px;border:3px solid #5a3519;background:linear-gradient(145deg,#9a6238,#6b3f1e);cursor:pointer;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.9rem;box-shadow:inset 0 3px 0 rgba(255,255,255,.2),0 4px 0 #4a2b14}
+.piece.mine{border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,185,59,.5),0 4px 0 #4a2b14}
+.piece.dim{opacity:.5}
+.coin{position:absolute;left:50%;top:-6px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--gold);border:3px solid #d99a10;color:#6a4a00;font-size:.8rem;display:grid;place-items:center;font-weight:800;animation:coin 1s ease-out both}
+@keyframes coin{0%{transform:translateY(-70px) scale(.5);opacity:0}60%{opacity:1}100%{transform:translateY(8px) scale(1);opacity:1}}
+.wallet{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.2rem;color:var(--violet-d)}
+.sortcard{animation:popin .4s both}
+.three{display:grid;gap:10px;margin-top:14px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="hero" viewBox="0 0 100 110">
+    <line x1="50" y1="6" x2="50" y2="20" stroke="#5B4AA8" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="50" cy="8" r="6" fill="#F2B93B"/>
+    <rect x="14" y="20" width="72" height="56" rx="20" fill="#7B68C8"/>
+    <rect x="22" y="28" width="56" height="40" rx="14" fill="#8ED1E8"/>
+    <circle cx="39" cy="46" r="8" fill="#fff"/><circle cx="61" cy="46" r="8" fill="#fff"/>
+    <circle cx="41" cy="47" r="4" fill="#2F2F2F"/><circle cx="63" cy="47" r="4" fill="#2F2F2F"/>
+    <path d="M40 58q10 8 20 0" stroke="#2F2F2F" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <rect x="28" y="80" width="44" height="26" rx="10" fill="#5B4AA8"/>
+    <circle cx="50" cy="93" r="7" fill="#F2B93B"/>
+    <rect x="6" y="40" width="8" height="18" rx="4" fill="#5B4AA8"/><rect x="86" y="40" width="8" height="18" rx="4" fill="#5B4AA8"/>
+  </symbol>
+  <symbol id="villain" viewBox="0 0 100 110">
+    <path d="M16 6l22 22h24L84 6l6 40c2 26-16 46-40 46S8 72 10 46z" fill="#E8833A"/>
+    <path d="M24 18l12 12-14 6zM76 18L64 30l14 6z" fill="#3A2E66" opacity=".55"/>
+    <path d="M22 54c8 18 20 26 28 26s20-8 28-26c-10 4-18 6-28 6S32 58 22 54z" fill="#fff"/>
+    <path d="M30 42l12 5-12 5zM70 42L58 47l12 5z" fill="#2F2F2F"/>
+    <circle cx="50" cy="66" r="6" fill="#2F2F2F"/>
+    <path d="M42 76q8 6 16 0" stroke="#2F2F2F" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="30" y="38" width="40" height="5" rx="2" fill="#3A2E66"/>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.8 7.4L12 18.1 5.4 22l1.8-7.4-5.7-5 7.5-.7z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><g class="waves"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.4a3.4 3.4 0 1 0 0 5.2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20h18M5 16l4-5 4 3 6-8"/><path d="M15 6h4v4"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M9.2 9.5c0-1.1 1.2-1.7 2.8-1.7s2.8.7 2.8 1.9c0 2.6-5.6 1.2-5.6 3.9 0 1.2 1.2 1.9 2.8 1.9s2.8-.7 2.8-1.7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-basket" viewBox="0 0 24 24"><path d="M3 9h18l-2 11H5z"/><path d="M8 9l3-5M16 9l-3-5"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1"/></symbol>
+</svg>
+
+<div id="app">
+  <header class="bar">
+    <button class="chip" id="homeBtn" aria-label="الخريطة"><svg class="ico"><use href="#i-home"/></svg></button>
+    <div class="ttl">بطل البورصة</div>
+    <span class="chip" aria-label="النجوم"><svg class="ico fill gold"><use href="#i-star"/></svg><span id="tot">0</span></span>
+    <button class="chip" id="snd" aria-label="الصوت"><svg class="ico"><use href="#i-sound"/></svg></button>
+  </header>
+  <main id="stage"></main>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var ico=function(n,c){return '<svg class="ico '+(c||'')+'"><use href="#i-'+n+'"/></svg>'};
+var shuffled=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a};
+var rnd=function(a){return a[Math.floor(Math.random()*a.length)]};
+var N=6,MAXSTARS=18;
+
+var S={name:'',stars:[0,0,0,0,0,0],done:[false,false,false,false,false,false],sound:true,M:0,tok:0};
+try{var d=JSON.parse(localStorage.getItem('tradeHero1')||'null');if(d){S.name=d.name||'';if(d.stars&&d.stars.length===N)S.stars=d.stars;if(d.done&&d.done.length===N)S.done=d.done}}catch(e){}
+function save(){try{localStorage.setItem('tradeHero1',JSON.stringify({name:S.name,stars:S.stars,done:S.done}))}catch(e){}}
+function total(){return S.stars.reduce(function(a,b){return a+b},0)}
+function upd(){var e=$('#tot');e.textContent=total()+'/'+MAXSTARS;e.style.direction='ltr';e.style.unicodeBidi='isolate'}
+
+/* ---------- sound ---------- */
+var ac;
+function beep(seq){
+  if(!S.sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    var t=ac.currentTime;
+    seq.forEach(function(n){
+      var o=ac.createOscillator(),g=ac.createGain();
+      o.type=n[2]||'sine';o.frequency.value=n[0];
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+n[1]);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+n[1]+.03);t+=n[1]*.8;
+    });
+  }catch(e){}
+}
+var sfx={
+  ok:function(){beep([[660,.12],[880,.2]])},
+  bad:function(){beep([[230,.16,'square'],[170,.24,'square']])},
+  win:function(){beep([[523,.12],[659,.12],[784,.12],[1047,.34]])},
+  hit:function(){beep([[320,.08,'sawtooth'],[520,.12,'sawtooth']])},
+  coin:function(){beep([[988,.07],[1319,.16]])},
+  tap:function(){beep([[520,.05]])}
+};
+$('#snd').addEventListener('click',function(){S.sound=!S.sound;this.classList.toggle('off',!S.sound);sfx.tap()});
+
+/* ---------- levels ---------- */
+var LV=[
+  {t:'وادي الأفكار',s:'حقوق الملكية الفكرية',i:'bulb'},
+  {t:'متحف الحقوق',s:'الطبع والنشر والمشاع الإبداعي',i:'copy'},
+  {t:'مصنع الشوكولاتة',s:'البورصة والأسهم',i:'chart'},
+  {t:'غرفة الروبو',s:'التداول المالي الإلكتروني',i:'news'},
+  {t:'درب الأمان',s:'سُبل السلامة',i:'shield'},
+  {t:'معركة الثعلب المحتال',s:'المعركة الأخيرة',i:'crown'}
+];
+var stage=$('#stage');
+function view(h){stage.innerHTML=h;window.scrollTo(0,0)}
+function art(id){return '<svg class="art" viewBox="0 0 100 110"><use href="#'+id+'"/></svg>'}
+
+/* ---------- home ---------- */
+function home(){
+  view('<section class="hero card">'+
+    '<svg class="mascot" viewBox="0 0 100 110"><use href="#hero"/></svg>'+
+    '<h1>مغامرة بطل البورصة</h1>'+
+    '<p>الثعلب المحتال سرق خمس عملات ذهبية من سوق البورصة! ساعد الروبو الصغير «روبو» في استردادها.</p>'+
+    '<div style="width:100%;display:grid;gap:8px"><label for="nm" style="font-weight:800">اكتب اسمك لتظهر على الشهادة</label>'+
+    '<input id="nm" class="name-in" maxlength="24" autocomplete="off" placeholder="اسمك هنا"></div>'+
+    '<button class="btn big" id="go">ابدأ المغامرة</button>'+
+    '</section>'+
+    '<div class="villain-row"><svg class="vl" viewBox="0 0 100 110"><use href="#villain"/></svg><p style="font-weight:700">هيهي! عملاتك صارت عندي. لن تسترجعها إلا إذا أتقنت أسرار البورصة!</p></div>');
+  $('#nm').value=S.name;
+  $('#go').onclick=function(){S.name=$('#nm').value.trim();save();sfx.ok();map()};
+}
+
+/* ---------- map ---------- */
+function coinsOn(){var n=0;for(var i=0;i<5;i++)if(S.done[i])n++;return n}
+var STARTS=[];
+function map(){
+  var k=coinsOn(),h='<div class="card" style="display:grid;gap:10px;text-align:center"><h2>خريطة سوق البورصة</h2><div class="keys" aria-label="العملات المستردة '+k+' من 5">';
+  for(var i=0;i<5;i++)h+='<span class="key'+(i<k?' on':'')+'">'+ico('coin')+'</span>';
+  h+='</div><p style="font-weight:700">استرددت '+k+' من 5 عملات ذهبية</p></div><div class="path">';
+  LV.forEach(function(l,i){
+    var unlocked=i===0||S.done[i-1],cls='node'+(S.done[i]?' done':'')+(!unlocked?' lock':'')+(unlocked&&!S.done[i]?' next':'')+(i===5?' boss':'');
+    h+='<button class="'+cls+'" data-i="'+i+'"'+(unlocked?'':' aria-disabled="true"')+'><span class="ni">'+ico(unlocked?l.i:'lock')+'</span><span><b>'+(i+1)+'. '+l.t+'</b><small>'+l.s+'</small></span><span class="st">';
+    for(var j=0;j<3;j++)h+='<svg class="ico fill'+(j<S.stars[i]?' on':'')+'" style="width:24px;height:24px"><use href="#i-star"/></svg>';
+    h+='</span></button>';
+  });
+  h+='</div>';
+  if(S.done[5])h+='<button class="btn big alt" id="cert">اعرض شهادة البطل</button>';
+  view(h);
+  $$('.node').forEach(function(b){b.onclick=function(){
+    var i=+b.dataset.i;if(!(i===0||S.done[i-1])){sfx.bad();b.classList.add('shake');setTimeout(function(){b.classList.remove('shake')},400);return}
+    sfx.tap();STARTS[i]();
+  }});
+  if(S.done[5])$('#cert').onclick=certificate;
+  upd();
+}
+$('#homeBtn').onclick=function(){S.tok++;map()};
+
+/* ---------- level shell ---------- */
+var cur={n:0,steps:[],i:0};
+function shell(n,intro){
+  var l=LV[n];
+  view('<section class="card"><div class="lvl-head"><span class="ni">'+ico(l.i)+'</span><div><h2>'+l.t+'</h2><div class="dots" id="dots"></div></div></div></section>'+
+    '<div class="guide"><svg class="gm" viewBox="0 0 100 110"><use href="#hero"/></svg><div class="bubble">'+intro+'</div></div>'+
+    '<section class="card" id="host"></section>');
+}
+function dots(){var e=$('#dots');if(e)e.innerHTML=cur.steps.map(function(_,k){return '<i class="'+(k<cur.i?'on':k===cur.i?'cur':'')+'"></i>'}).join('')}
+function run(n,intro,steps){
+  S.M=0;S.tok++;cur={n:n,steps:steps,i:0};shell(n,intro);
+  (function go(){
+    if(cur.i>=steps.length)return finish(n);
+    dots();var host=$('#host');
+    steps[cur.i](host,function(){cur.i++;go()});
+  })();
+}
+function starsFor(m){return m===0?3:m<=2?2:1}
+function finish(n,forced){
+  var st=forced||starsFor(S.M);
+  S.stars[n]=Math.max(S.stars[n],st);S.done[n]=true;save();upd();sfx.win();
+  var txt=n===5?'هزمت الثعلب المحتال!':'استرددت عملة ذهبية جديدة';
+  var h='<section class="card result"><h2>أحسنت'+(S.name?' يا <span id="who"></span>':'')+'!</h2><div class="stars" aria-label="'+st+' من 3 نجوم">';
+  for(var i=0;i<3;i++)h+='<span class="pop-in" style="animation-delay:'+(i*.25)+'s">'+ico('star','fill'+(i<st?' on':''))+'</span>';
+  h+='</div><p style="font-weight:800;font-size:1.2rem">'+txt+'</p><div class="keys">';
+  if(n<5){var k=coinsOn();for(var j=0;j<5;j++)h+='<span class="key'+(j<k?' on':'')+'">'+ico('coin')+'</span>'}
+  h+='</div><div class="nav" style="width:100%">'+(n===5?'<button class="btn" id="cert">شهادة البطل</button>':'<button class="btn" id="mp">'+(n<4?'المغامرة التالية':'إلى المعركة الأخيرة')+'</button>')+'<button class="btn ghost" id="mp2">الخريطة</button></div></section>';
+  view(h);if(S.name&&$('#who'))$('#who').textContent=S.name;
+  if(n===5)$('#cert').onclick=certificate;else $('#mp').onclick=function(){STARTS[n+1]()};
+  $('#mp2').onclick=map;
+}
+
+/* ---------- generic pieces ---------- */
+function info(tag,html,btn){
+  return function(host,done){
+    host.innerHTML='<span class="tag">'+tag+'</span><div style="display:grid;gap:12px;margin-top:10px;font-weight:700;font-size:1.1rem;line-height:1.75">'+html+'</div><div class="nav" style="margin-top:14px"><button class="btn" id="nx">'+(btn||'هيا نلعب')+'</button></div>';
+    $('#nx',host).onclick=function(){sfx.tap();done()};
+  };
+}
+function ask(host,o,done){
+  var opts=o.keep?o.opts:shuffled(o.opts);
+  host.innerHTML=(o.tag?'<span class="tag">'+o.tag+'</span>':'')+(o.scene||'')+'<h2 class="q">'+o.q+'</h2><div class="opts'+(o.two?' two':'')+'">'+
+    opts.map(function(x,i){return '<button class="opt" data-i="'+i+'"><span class="mk"></span><span>'+x.t+'</span></button>'}).join('')+
+    '</div><div class="fb" aria-live="polite" hidden></div><div class="nav" id="nv" style="margin-top:12px"></div>';
+  var fb=$('.fb',host),locked=false;
+  function lockAll(){$$('.opt',host).forEach(function(b){b.disabled=true})}
+  function next(){$('#nv',host).innerHTML='<button class="btn" id="nx">'+(o.nextLabel||'التالي')+'</button>';$('#nx',host).onclick=done}
+  $$('.opt',host).forEach(function(b){b.onclick=function(){
+    if(locked)return;var x=opts[+b.dataset.i];
+    if(x.ok){
+      locked=true;b.classList.add('ok');lockAll();sfx.ok();
+      fb.className='fb good';fb.hidden=false;fb.textContent=x.fb||'إجابة صحيحة!';next();
+    }else{
+      S.M++;sfx.bad();b.classList.add('bad');b.disabled=true;
+      fb.className='fb warn';fb.hidden=false;fb.textContent=x.fb||'حاول مرة أخرى.';
+      if(o.onWrong)o.onWrong();
+      if(o.once){locked=true;lockAll();$$('.opt',host).forEach(function(bb){if(opts[+bb.dataset.i].ok)bb.classList.add('ok')});fb.textContent+=' الإجابة الصحيحة موضحة بالأخضر.';next()}
+    }
+  }});
+}
+function tfq(q,ok,fb){return {q:q,tf:1,ok:ok,fbT:fb}}
+function tfOpts(it){return [{t:'صح',ok:it.ok===1,fb:it.fbT},{t:'خطأ',ok:it.ok===0,fb:it.fbT}]}
+function heartsHtml(n,max){var h='';for(var i=0;i<max;i++)h+=ico('heart','fill'+(i<n?'':' lost'));return h}
+
+/* ---------- arcade (falling items, 3 lanes) ---------- */
+function arcade(host,c,done){
+  var token=S.tok,lane=1,score=0,lives=3,live=true,items=[],last=0,spawnT=.4,lastLane=-1,keyH;
+  host.innerHTML='<span class="tag">'+c.tag+'</span><h2 class="q">'+c.q+'</h2><div class="hud"><div>'+c.goal+': <b id="sc">0</b>/'+c.target+'</div><div class="hearts" id="hr"></div></div>'+
+    '<div class="field" id="fld"><i class="lane-line" style="left:33.333%"></i><i class="lane-line" style="left:66.666%"></i><div class="basket" id="bk">'+ico(c.icon||'basket')+'</div></div>'+
+    '<div class="fb" id="afb" aria-live="polite" style="margin-top:12px">اضغط على المسار الذي تريد الانتقال إليه، أو استخدم الأسهم.</div>'+
+    '<div class="ctl"><button class="btn alt" id="bl" aria-label="يسار">'+ico('left')+' يسار</button><button class="btn alt" id="br" aria-label="يمين">يمين '+ico('right')+'</button></div><div class="nav" id="nv" style="margin-top:12px"></div>';
+  var fld=$('#fld'),bk=$('#bk'),afb=$('#afb');
+  function setLane(l){lane=Math.max(0,Math.min(2,l));bk.style.left=(lane*33.333)+'%'}
+  function hr(){$('#hr').innerHTML=heartsHtml(lives,3)}
+  function say(txt,good){afb.className='fb '+(good?'good':'warn');afb.textContent=txt}
+  function spawn(){
+    var l;do{l=Math.floor(Math.random()*3)}while(l===lastLane&&Math.random()<.7);lastLane=l;
+    var good=Math.random()<.5,it=good?rnd(c.good):rnd(c.bad);
+    var el=document.createElement('div');el.className='fi';el.style.left=(l*33.333)+'%';el.textContent=it.t;el.dataset.good=good?'1':'0';
+    fld.appendChild(el);items.push({el:el,lane:l,y:-70,h:el.offsetHeight||58,good:good,fb:it.fb});
+  }
+  function end(win){
+    live=false;document.removeEventListener('keydown',keyH);
+    items.forEach(function(i){i.el.remove()});items=[];
+    if(win){sfx.win();say(c.win,true);$('#nv').innerHTML='<button class="btn" id="nx">التالي</button>';$('#nx').onclick=done}
+    else{S.M+=2;say('انتهت القلوب! لا بأس، حاول مرة أخرى وتذكّر: '+c.tip,false);$('#nv').innerHTML='<button class="btn" id="rt">حاول مرة أخرى</button>';$('#rt').onclick=function(){S.tok++;arcade(host,c,done)}}
+  }
+  function hit(it){
+    it.el.remove();it.dead=true;
+    if(it.good){score++;$('#sc').textContent=score;sfx.coin();say(it.fb,true);if(score>=c.target)end(true)}
+    else{lives--;hr();sfx.bad();say(it.fb,false);fld.classList.remove('flash-bad');void fld.offsetWidth;fld.classList.add('flash-bad');if(lives<=0)end(false)}
+  }
+  function frame(t){
+    if(token!==S.tok||!live||!document.body.contains(fld))return;
+    var dt=Math.min(.05,(t-(last||t))/1000);last=t;
+    var H=fld.clientHeight;
+    spawnT-=dt;if(spawnT<=0){spawn();spawnT=c.gap*(.8+Math.random()*.5)}
+    for(var k=0;k<items.length;k++){
+      var it=items[k];it.y+=c.speed*dt;it.el.style.transform='translateY('+it.y+'px)';
+      if(!it.dead&&it.lane===lane&&it.y+it.h>=H-66&&it.y<=H-8){hit(it);if(!live)return}
+      else if(it.y>H){it.dead=true;it.el.remove()}
+    }
+    items=items.filter(function(i){return !i.dead});
+    requestAnimationFrame(frame);
+  }
+  fld.addEventListener('pointerdown',function(e){var r=fld.getBoundingClientRect();setLane(Math.floor((e.clientX-r.left)/r.width*3));sfx.tap()});
+  fld.addEventListener('pointermove',function(e){if(e.buttons){var r=fld.getBoundingClientRect();setLane(Math.floor((e.clientX-r.left)/r.width*3))}});
+  $('#bl').onclick=function(){setLane(lane-1);sfx.tap()};$('#br').onclick=function(){setLane(lane+1);sfx.tap()};
+  keyH=function(e){if(token!==S.tok){document.removeEventListener('keydown',keyH);return}if(e.key==='ArrowLeft')setLane(lane-1);if(e.key==='ArrowRight')setLane(lane+1)};
+  document.addEventListener('keydown',keyH);
+  setLane(1);hr();requestAnimationFrame(frame);
+}
+
+/* ---------- ticker (tap the right headlines) ---------- */
+function ticker(host,c,done){
+  var token=S.tok,score=0,lives=3,live=true,items=[],last=0,spawnT=.3,rowUsed=[0,0,0,0];
+  var rows=4,rh=70;
+  host.innerHTML='<span class="tag">'+c.tag+'</span><h2 class="q">'+c.q+'</h2><div class="hud"><div>'+c.goal+': <b id="sc">0</b>/'+c.target+'</div><div class="hearts" id="hr"></div></div>'+
+    '<div class="field" id="fld" style="height:'+(rows*rh+12)+'px;min-height:0;cursor:default">'+[1,2,3].map(function(i){return '<i class="rowline" style="top:'+(i*rh+6)+'px"></i>'}).join('')+'</div>'+
+    '<div class="fb" id="afb" aria-live="polite" style="margin-top:12px">اضغط على أخبار الشركة قبل أن تختفي!</div><div class="nav" id="nv" style="margin-top:12px"></div>';
+  var fld=$('#fld'),afb=$('#afb');
+  function hr(){$('#hr').innerHTML=heartsHtml(lives,3)}
+  function say(txt,good){afb.className='fb '+(good?'good':'warn');afb.textContent=txt}
+  function spawn(){
+    var r,tries=0;do{r=Math.floor(Math.random()*rows);tries++}while(rowUsed[r]>0&&tries<8);rowUsed[r]=1.6;
+    var good=Math.random()<.5,it=good?rnd(c.good):rnd(c.bad);
+    var el=document.createElement('button');el.className='hl';el.style.top=(r*rh+8)+'px';el.textContent=it.t;el.dataset.good=good?'1':'0';
+    var W=fld.clientWidth,o={el:el,x:W+10,good:good,fb:it.fb,w:200};
+    el.style.transform='translateX('+o.x+'px)';
+    el.onclick=function(){
+      if(o.dead||!live)return;o.dead=true;
+      if(o.good){score++;$('#sc').textContent=score;sfx.coin();say(o.fb,true);el.classList.add('pf-good');setTimeout(function(){el.remove()},450);if(score>=c.target)end(true)}
+      else{lives--;hr();sfx.bad();say(o.fb,false);el.remove();fld.classList.remove('flash-bad');void fld.offsetWidth;fld.classList.add('flash-bad');if(lives<=0)end(false)}
+    };
+    fld.appendChild(el);items.push(o);
+  }
+  function end(win){
+    live=false;items.forEach(function(i){i.el.remove()});items=[];
+    if(win){sfx.win();say(c.win,true);$('#nv').innerHTML='<button class="btn" id="nx">التالي</button>';$('#nx').onclick=done}
+    else{S.M+=2;say('انتهت القلوب! حاول مرة أخرى: '+c.tip,false);$('#nv').innerHTML='<button class="btn" id="rt">حاول مرة أخرى</button>';$('#rt').onclick=function(){S.tok++;ticker(host,c,done)}}
+  }
+  function frame(t){
+    if(token!==S.tok||!live||!document.body.contains(fld))return;
+    var dt=Math.min(.05,(t-(last||t))/1000);last=t;
+    for(var r=0;r<rows;r++)if(rowUsed[r]>0)rowUsed[r]-=dt;
+    spawnT-=dt;if(spawnT<=0){spawn();spawnT=c.gap*(.8+Math.random()*.5)}
+    items.forEach(function(o){if(o.dead)return;o.x-=c.speed*dt;o.el.style.transform='translateX('+o.x+'px)';if(o.x<-o.w-20){o.dead=true;o.el.remove()}});
+    items=items.filter(function(i){return !i.dead});
+    requestAnimationFrame(frame);
+  }
+  hr();requestAnimationFrame(frame);
+}
+
+/* ---------- level 1: idea valley ---------- */
+function L1(){
+  run(0,'مرحبًا في وادي الأفكار! هنا تعيش الأعمال المبتكرة. التقط الأفكار الحقيقية وابتعد عن المقلَّد.',[
+    info('اقرأ أولًا','<p><b>حقوق الملكية الفكرية:</b> هي حماية أي شيء جديد ومبتكر تقوم به بنفسك، مثل اختراع لعبة جديدة، أو كتابة قصة، أو رسم لوحة.</p><p>هذا الحق يجعلك المالك الوحيد لعملك. وتشمل المواد المكتوبة والمرئية والسمعية ومقاطع الفيديو.</p>'),
+    function(h,d){arcade(h,{tag:'اللعبة: التقط الأفكار',q:'التقط الأعمال المبتكرة بسلة الأفكار',goal:'أفكار',target:8,speed:140,gap:1.15,icon:'basket',
+      win:'أحسنت! جمعت كل الأفكار المبتكرة وحمَيتها.',tip:'حقوق الملكية الفكرية تحمي ما تبتكره بنفسك.',
+      good:[{t:'قصة كتبتها بنفسي',fb:'قصة من تأليفك! هذا عمل مبتكر تحميه حقوق الملكية الفكرية.'},{t:'رسمة جديدة رسمتها',fb:'رسمة من إبداعك، وأنت مالكها.'},{t:'اختراع لعبة جديدة',fb:'اختراع جديد! هذا مثال على الملكية الفكرية.'},{t:'أغنية ألّفتها',fb:'أغنية من تأليفك تحميها حقوقك.'},{t:'فيلم صوّرته بنفسي',fb:'مقاطع الفيديو تشملها حقوق الملكية الفكرية.'}],
+      bad:[{t:'حجر على الطريق',fb:'هذا ليس عملًا مبتكرًا.'},{t:'كوب ماء',fb:'هذا ليس ابتكارًا.'},{t:'قصة نسختها من غيري',fb:'ليست من ابتكارك! حقوق الملكية لصاحب العمل الأصلي.'},{t:'رسمة أخذتها من صديقي',fb:'هذه ليست رسمتك. احترم عمل غيرك!'},{t:'حذاء قديم',fb:'هذا ليس عملًا مبتكرًا.'}]},d)},
+    function(h,d){ask(h,{tag:'سؤال',q:'حقوق الملكية الفكرية تحمي الأعمال المبتكرة مثل القصص والرسومات.',two:1,keep:1,opts:tfOpts(tfq('',1,'صح! الأعمال المبتكرة تحميها حقوق الملكية الفكرية.'))},d)}
+  ]);
+}
+
+/* ---------- level 2: rights museum ---------- */
+function L2(){
+  run(1,'في المتحف ثلاث قاعات: الطبع والنشر، والمشاع الإبداعي، والملك العام. ضع كل قطعة في قاعتها!',[
+    info('اقرأ أولًا','<p><b>حقوق الطبع والنشر:</b> جزء من حقوق الملكية الفكرية، وتخص الأعمال الفنية والأدبية مثل الأغاني والأفلام والكتب. وفي مصر يحميها قانون خاص.</p><p><b>المشاع الإبداعي:</b> أعمال منح مبتكرها الإذن بمشاركتها.</p><p><b>الملك العام:</b> تُعتبر الأعمال ملكًا عامًّا إذا كان المؤلف متوفًّى منذ 50 عامًا على الأقل.</p>'),
+    function(host,done){
+      var BINS=[{k:'c',t:'حقوق الطبع والنشر'},{k:'m',t:'المشاع الإبداعي'},{k:'p',t:'ملك عام'}];
+      var items=shuffled([
+        {t:'أغنية مشهورة صدرت حديثًا',k:'c',fb:'الأغاني من الأعمال الفنية التي تحميها حقوق الطبع والنشر.'},
+        {t:'فيلم سينمائي جديد',k:'c',fb:'الأفلام تحميها حقوق الطبع والنشر.'},
+        {t:'كتاب لمؤلف معروف ما زال حيًّا',k:'c',fb:'الكتب من الأعمال الأدبية المحمية.'},
+        {t:'صورة كتب صاحبها: «يمكنكم مشاركتها»',k:'m',fb:'صاحبها منح الإذن بمشاركتها، فهي من المشاع الإبداعي.'},
+        {t:'رسمة سمح صاحبها لأي شخص بمشاركتها',k:'m',fb:'المشاع الإبداعي: أعمال منح مبتكرها الإذن بمشاركتها.'},
+        {t:'كتاب توفي مؤلفه منذ 70 عامًا',k:'p',fb:'مرّ أكثر من 50 عامًا على وفاة المؤلف، فهو ملك عام.'},
+        {t:'قصيدة توفي شاعرها منذ 60 عامًا',k:'p',fb:'هذا عمل أصبح ملكًا عامًّا.'}]);
+      var k=0;
+      (function draw(){
+        if(k>=items.length)return done();
+        var it=items[k];
+        host.innerHTML='<span class="tag">قطعة '+(k+1)+' من '+items.length+'</span><h2 class="q">في أي قاعة نضع هذه القطعة؟</h2><div class="bigcard sortcard">'+it.t+'</div>'+
+          '<div class="three">'+BINS.map(function(b){return '<button class="btn" data-k="'+b.k+'">'+b.t+'</button>'}).join('')+'</div><div class="fb" aria-live="polite" hidden style="margin-top:12px"></div><div class="nav" id="nv" style="margin-top:12px"></div>';
+        var fb=$('.fb',host);
+        $$('.three .btn',host).forEach(function(b){b.onclick=function(){
+          var good=b.dataset.k===it.k;
+          $$('.three .btn',host).forEach(function(x){x.disabled=true;if(x.dataset.k===it.k)x.style.background='var(--ok)'});
+          fb.hidden=false;fb.className='fb '+(good?'good':'warn');
+          if(good){sfx.ok();fb.textContent='صح! '+it.fb}else{S.M++;sfx.bad();b.style.background='var(--bad)';fb.textContent='ليست هذه القاعة. '+it.fb}
+          $('#nv',host).innerHTML='<button class="btn" id="nx">'+(k===items.length-1?'انتهينا':'القطعة التالية')+'</button>';
+          $('#nx',host).onclick=function(){k++;draw()};
+        }});
+      })();
+    },
+    function(h,d){ask(h,{tag:'سؤال',q:'المشاع الإبداعي هو أعمال منح مبتكرها الإذن بمشاركتها.',two:1,keep:1,opts:tfOpts(tfq('',1,'صح! المبتكر منح الإذن بمشاركتها.'))},d)}
+  ]);
+}
+
+/* ---------- level 3: chocolate factory ---------- */
+function market(host,done){
+  var token=S.tok,mine={},nm=0,fired=false;
+  host.innerHTML='<span class="tag">اللعبة: اشترِ أسهمًا</span><h2 class="q">اشترِ أسهمًا في شركة الشوكولاتة</h2>'+
+    '<p style="font-weight:700;margin-bottom:10px">لوح الشوكولاتة هو الشركة، وكل قطعة منه سهم. اضغط على قطعة لتشتريها (حتى 3 قطع).</p>'+
+    '<div class="choc" id="ch">'+Array.apply(null,Array(10)).map(function(_,i){return '<button class="piece" data-i="'+i+'" aria-label="سهم '+(i+1)+'"></button>'}).join('')+'</div>'+
+    '<div class="wallet" style="margin-top:12px">'+ico('coin')+'<span>أرباحي: <b id="wl">0</b> جنيه (مثال)</span></div>'+
+    '<div class="fb" id="mfb" aria-live="polite" hidden style="margin-top:12px"></div><div class="nav" style="margin-top:12px"><button class="btn" id="ev" disabled>الشركة حققت أرباحًا!</button></div>';
+  var fb=$('#mfb');
+  $$('.piece',host).forEach(function(p){p.onclick=function(){
+    if(fired)return;var i=p.dataset.i;
+    if(mine[i]){delete mine[i];nm--;p.classList.remove('mine');p.textContent=''}
+    else if(nm<3){mine[i]=1;nm++;p.classList.add('mine');p.textContent='لي';sfx.coin()}
+    else{sfx.bad();fb.hidden=false;fb.className='fb warn';fb.textContent='اشتريت 3 أسهم بالفعل.';return}
+    fb.hidden=nm>0?false:true;fb.className='fb good';fb.textContent='أصبحت شريكًا صغيرًا في الشركة بـ '+nm+' سهم!';
+    $('#ev').disabled=nm===0;
+  }});
+  $('#ev').onclick=function(){
+    if(fired)return;fired=true;$('#ev').disabled=true;
+    var total=0,idx=0;
+    $$('.piece',host).forEach(function(p){
+      if(mine[p.dataset.i]){
+        for(var c=0;c<3;c++){var co=document.createElement('span');co.className='coin';co.style.animationDelay=(c*.18)+'s';co.style.marginLeft=(-13+(c-1)*22)+'px';co.textContent='+';p.appendChild(co)}
+        total+=10;
+      }else p.classList.add('dim');
+    });
+    sfx.win();
+    var cnt=0;var iv=setInterval(function(){if(token!==S.tok){clearInterval(iv);return}cnt=Math.min(total,cnt+2);var w=$('#wl');if(w)w.textContent=cnt;if(cnt>=total){clearInterval(iv)}},60);
+    fb.hidden=false;fb.className='fb good';fb.textContent='لو اشتريت سهمًا في شركة شوكولاتة وحققت الشركة أرباحًا، تربح أنت معها! أما من لم يشترِ فلا يربح.';
+    $('.nav',host).innerHTML='<button class="btn" id="nx">التالي</button>';$('#nx').onclick=done;
+  };
+}
+function L3(){
+  run(2,'في مصنع الشوكولاتة سنتعلم ما هي البورصة وما هو السهم. اشترِ بعض الأسهم وانظر ماذا يحدث!',[
+    info('اقرأ أولًا','<p><b>البورصة:</b> تخيّل أنها سوق كبير جدًا لبيع وشراء أسهم الشركات الكبيرة.</p><p><b>السهم:</b> جزء صغير من ملكية الشركة.</p><p>لو اشتريت سهمًا في شركة شوكولاتة مشهورة، تصبح شريكًا صغيرًا فيها، وإذا حققت الشركة أرباحًا تربح أنت معها.</p>'),
+    market,
+    function(h,d){ask(h,{tag:'سؤال',q:'ماذا يعني «السهم» في البورصة؟',opts:[{t:'جزء صغير من ملكية الشركة',ok:1,fb:'صح! من يشتري سهمًا يصبح شريكًا صغيرًا في الشركة.'},{t:'مقدم سيارة',fb:'ليس هذا معنى السهم.'},{t:'نوع من الألعاب الإلكترونية',fb:'السهم ليس لعبة.'},{t:'مبلغ من المال تحصل عليه كهدية',fb:'السهم ليس هدية.'}]},d)},
+    function(h,d){ask(h,{tag:'سؤال',q:'ما هي البورصة؟',opts:[{t:'بنك معرفة يتبادل فيه الأعضاء أفكارهم',fb:'ليست بنك معرفة.'},{t:'سوق كبير لبيع وشراء أسهم الشركات',ok:1,fb:'صح!'},{t:'مكان لبيع الشوكولاتة فقط',fb:'البورصة تبيع وتشتري الأسهم لا الشوكولاتة.'}]},d)}
+  ]);
+}
+
+/* ---------- level 4: robot room ---------- */
+function L4(){
+  run(3,'«روبو» يقرأ آلاف الأخبار بسرعة. ساعده على التقاط أخبار شركة الشوكولاتة!',[
+    info('اقرأ أولًا','<p>قديمًا كان الناس يذهبون إلى مبنى البورصة ليبيعوا ويشتروا الأسهم.</p><p>الآن نستخدم تطبيقات خاصة على الإنترنت لبيع وشراء الأسهم من أي مكان. وهذا يسمى <b>التداول المالي الإلكتروني</b>.</p><p>والروبوت يساعدنا: يقرأ المعلومات بسرعة، ويقدّم نصيحة، لكنه لا يقرر بدلًا من الشخص البالغ.</p>'),
+    function(h,d){ticker(h,{tag:'اللعبة: صيد الأخبار',q:'اضغط على أخبار شركة الشوكولاتة فقط',goal:'أخبار',target:8,speed:105,gap:1.0,
+      win:'رائع! الروبوت يقرأ الأخبار بسرعة فائقة ويساعدك في اتخاذ القرار.',tip:'الروبوت يلتقط المعلومات المهمة عن الشركة فقط.',
+      good:[{t:'شركة الشوكولاتة تطلق منتجًا جديدًا',fb:'خبر مهم! الروبوت يعرفه فورًا.'},{t:'أرباح شركة الشوكولاتة ترتفع',fb:'خبر عن الشركة. الروبوت يلتقطه بسرعة.'},{t:'شركة الشوكولاتة تفتتح مصنعًا',fb:'خبر عن الشركة، وقد يفيد المستثمر.'},{t:'إعلان جديد من شركة الشوكولاتة',fb:'خبر يخص الشركة.'}],
+      bad:[{t:'مباراة كرة القدم اليوم',fb:'هذا خبر لا يخص الشركة.'},{t:'الطقس غدًا مشمس',fb:'هذا خبر لا يخص الشركة.'},{t:'افتتاح معرض الكتاب',fb:'هذا خبر لا يخص الشركة.'},{t:'سباق الدراجات في المدينة',fb:'هذا خبر لا يخص الشركة.'}]},d)},
+    function(h,d){ask(h,{tag:'سؤال',q:'كيف يساعدك الروبوت في التداول المالي الإلكتروني؟',opts:[{t:'يقرأ المعلومات بسرعة ويقدّم نصيحة تساعدك على اتخاذ القرار',ok:1,fb:'صح! هو يساعد، لكنه لا يقرر بدلًا من الشخص البالغ.'},{t:'يقرر بدلًا من الشخص البالغ',fb:'الروبوت لا يقرر بدلًا منك، بل يقدم مساعدة ذكية.'},{t:'يلعب بدلًا منك',fb:'ليس هذا دوره.'}]},d)},
+    function(h,d){ask(h,{tag:'سؤال',q:'ما معنى التداول المالي الإلكتروني؟',opts:[{t:'بيع وشراء الأسهم عبر الإنترنت من أي مكان',ok:1,fb:'صح! باستخدام تطبيقات خاصة.'},{t:'الذهاب إلى مبنى البورصة فقط',fb:'هذا ما كان يحدث قديمًا.'},{t:'شراء الألعاب من المتجر',fb:'هذا ليس تداولًا ماليًا.'}]},d)}
+  ]);
+}
+
+/* ---------- level 5: safe path ---------- */
+function L5(){
+  run(4,'الطريق إلى التطبيق مليء بالفخاخ! اجمع دروع الأمان وتجنّب الأخطار.',[
+    info('اقرأ أولًا','<p>عند استخدام تطبيقات التداول المالي الإلكتروني نحافظ على سلامتنا بخطوات مهمة:</p><p>• نستخدم كلمة مرور قوية جدًا ولا نعطيها لأحد.</p><p>• لا نصدّق أي إعلان يعد بأرباح سريعة.</p><p>• لا نضغط على أي رابط غريب.</p>'),
+    function(h,d){arcade(h,{tag:'اللعبة: درب الأمان',q:'اجمع الدروع الآمنة وتجنّب الفخاخ',goal:'دروع',target:8,speed:150,gap:1.05,icon:'shield',
+      win:'أحسنت! وصلت إلى التطبيق بأمان.',tip:'نستخدم كلمة مرور قوية جدًا ولا نصدق الأرباح السريعة.',
+      good:[{t:'كلمة مرور قوية جدًا',fb:'صح! كلمة المرور القوية خطوة أساسية.'},{t:'أحتفظ بكلمة مروري سرًا',fb:'ممتاز! لا نعطي كلمة المرور لأحد.'},{t:'أسأل شخصًا بالغًا قبل أي قرار',fb:'الشخص البالغ يساعدك في اتخاذ قرار أفضل.'},{t:'تطبيق موثوق ومعروف',fb:'نستخدم تطبيقات موثوقة للتداول الآمن.'}],
+      bad:[{t:'إعلان يعد بأرباح سريعة',fb:'فخ! لا نستثمر في أي إعلان يعد بأرباح سريعة.'},{t:'أعطي كلمة مروري لصديقي',fb:'فخ! لا نعطي كلمة المرور لأحد.'},{t:'أضغط على رابط غريب',fb:'فخ! الروابط الغريبة خطر.'},{t:'تطبيق مجهول من أي مكان',fb:'فخ! لا نستخدم أي تطبيق متاح على الإنترنت.'}]},d)},
+    function(h,d){ask(h,{tag:'سؤال',q:'ما خطوات الحفاظ على السلامة عند استخدام تطبيقات التداول؟',opts:[{t:'الاستثمار في أي إعلان يعد بأرباح سريعة',fb:'هذا فخ!'},{t:'استخدام كلمة مرور قوية جدًا',ok:1,fb:'صح!'},{t:'إعطاء كلمة المرور لأصدقائك',fb:'لا نعطي كلمة المرور لأحد.'},{t:'الضغط على أي رابط غريب يأتيك',fb:'الرابط الغريب قد يكون خطرًا.'}]},d)}
+  ]);
+}
+
+/* ---------- level 6: boss ---------- */
+var BOSSQ=[
+  {q:'ما التعريف الصحيح لحقوق الطبع والنشر؟',opts:[{t:'اسم آخر للبورصة',fb:'ليس هذا تعريفها.'},{t:'طريقة لشراء وبيع الأسهم',fb:'هذا التداول لا الطبع والنشر.'},{t:'حماية الأجهزة الإلكترونية من الفيروسات',fb:'هذا الأمن السيبراني.'},{t:'حماية الأعمال الفنية والأدبية مثل الأغاني والكتب',ok:1,fb:'صح!'}]},
+  {q:'ماذا يعني «السهم» في البورصة؟',opts:[{t:'جزء صغير من ملكية الشركة',ok:1,fb:'صح!'},{t:'مقدم سيارة',fb:'ليس معناه.'},{t:'نوع من الألعاب الإلكترونية',fb:'ليس لعبة.'},{t:'مبلغ من المال تحصل عليه كهدية',fb:'ليس هدية.'}]},
+  {q:'ما خطوات الحفاظ على السلامة عند استخدام تطبيقات التداول؟',opts:[{t:'الاستثمار في أي إعلان يعد بأرباح سريعة',fb:'فخ!'},{t:'استخدام كلمة مرور قوية جدًا',ok:1,fb:'صح!'},{t:'إعطاء كلمة المرور لأصدقائك',fb:'لا نعطيها لأحد.'},{t:'الضغط على أي رابط غريب يأتيك',fb:'الرابط الغريب خطر.'}]},
+  tfq('المشاع الإبداعي هو أعمال لا يمكن لأي شخص استخدامها أو مشاركتها.',0,'خطأ! المبتكر منح الإذن بمشاركتها.'),
+  tfq('للتداول المالي الإلكتروني الآمن يجب استخدام أي تطبيق متاح على الإنترنت.',0,'خطأ! نستخدم تطبيقات موثوقة فقط.'),
+  tfq('تُعرف البورصة على أنها بنك معرفة يتبادل فيه الأعضاء أفكارهم.',0,'خطأ! البورصة سوق لبيع وشراء الأسهم.'),
+  tfq('تُعتبر الأعمال ملكًا عامًّا إذا كان المؤلف متوفًّى منذ 50 عامًا على الأقل.',1,'صح! تصبح ملكًا عامًّا.'),
+  tfq('التداول المالي الإلكتروني يعني أننا نشتري ونبيع الأسهم عبر الإنترنت.',1,'صح! من أي مكان وباستخدام تطبيقات خاصة.')
+];
+function L6(){
+  S.M=0;S.tok++;
+  var queue=shuffled(BOSSQ),total=queue.length,hearts=3,hp=total;
+  shell(5,'هذه آخر معركة! أجب إجابات صحيحة لتضرب الثعلب المحتال. لديك 3 قلوب فقط.');
+  var dd=$('#dots');if(dd)dd.remove();
+  var host=$('#host');
+  function hud(){
+    return '<div class="arena"><svg class="vl" id="vil" viewBox="0 0 100 110"><use href="#villain"/></svg><div style="display:grid;gap:10px"><div style="font-weight:800">طاقة الثعلب المحتال</div><div class="hp">'+
+      Array.apply(null,Array(total)).map(function(_,i){return '<i class="'+(i<hp?'':'out')+'"></i>'}).join('')+'</div><div class="hearts" aria-label="'+hearts+' قلوب">'+heartsHtml(hearts,3)+'</div></div></div><hr style="border:0;border-top:3px dashed var(--violet-l);margin:14px 0"><div id="qa"></div>';
+  }
+  function turn(){
+    if(hp<=0)return finish(5,Math.max(1,hearts));
+    if(hearts<=0)return lose();
+    host.innerHTML=hud();
+    var it=queue[0];
+    var o=it.tf?{tag:'صح أم خطأ؟',q:it.q,two:1,keep:1,opts:tfOpts(it)}:{tag:'سؤال',q:it.q,opts:it.opts};
+    o.once=true;o.nextLabel='السؤال التالي';
+    o.onWrong=function(){hearts--;S.M++};
+    ask($('#qa'),o,function(){
+      var hitIt=!$('#qa .opt.bad');
+      if(hitIt){queue.shift();hp--;var vil=$('#vil');if(vil)vil.classList.add('hit');sfx.hit()}else{queue.push(queue.shift())}
+      setTimeout(turn,hitIt?350:0);
+    });
+  }
+  function lose(){
+    host.innerHTML='<div class="result"><div style="width:120px">'+art('villain')+'</div><h2>ضحك الثعلب المحتال!</h2><p style="font-weight:700">لا بأس يا بطل، راجع الدروس وحاول مرة أخرى.</p><button class="btn big" id="again">حاول مرة أخرى</button></div>';
+    sfx.bad();$('#again').onclick=L6;
+  }
+  turn();
+}
+STARTS=[L1,L2,L3,L4,L5,L6];
+
+/* ---------- certificate ---------- */
+function certificate(){
+  var names=['حقوق الملكية الفكرية','الطبع والنشر والمشاع الإبداعي','البورصة والسهم','التداول المالي الإلكتروني والروبوت','سُبل السلامة في تطبيقات التداول'];
+  var h='<section class="cert"><div style="width:96px">'+art('hero')+'</div><h1>شهادة بطل البورصة</h1><p>تُمنح هذه الشهادة إلى البطل</p><div class="big-name" id="cn"></div>'+
+    '<p style="font-weight:700">لإتمامه مغامرة «التداول المالي» وجمع '+total()+' من '+MAXSTARS+' نجمة</p><ul class="steps5">'+
+    names.map(function(s,i){return '<li>'+ico('coin')+'<span>'+(i+1)+'. '+s+'</span></li>'}).join('')+
+    '</ul></section><div class="nav"><button class="btn" id="rs">العب من جديد</button><button class="btn ghost" id="mp">الخريطة</button></div>';
+  view(h);$('#cn').textContent=S.name||'بطل مجهول';sfx.win();
+  $('#mp').onclick=map;
+  $('#rs').onclick=function(){S.stars=[0,0,0,0,0,0];S.done=[false,false,false,false,false,false];save();upd();map()};
+}
+
+upd();home();
+})();
+</script>
+
+</body></html>
